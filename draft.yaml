@@ -1,5 +1,160 @@
 models:
-  # ...
+  # Vrste proizvoda (novcanici, kaisevi, torbe)
+  Category:
+    name: string:100 unique
+    description: text nullable
+    timestamps
+    softDeletes
+    relationships:
+      hasMany: Product
+
+  # Proizvod koji se izradjuje po meri
+  Product:
+    category_id: id foreign
+    name: string:150
+    description: text nullable
+    base_price: decimal:10,2
+    # koeficijent potrosnje: pokriva slojeve koze i otpad
+    consumption_factor: decimal:4,2 default:1
+    image: string:255 nullable
+    is_available: boolean default:true
+    timestamps
+    softDeletes
+    relationships:
+      hasMany: Order
+
+  # Koza na zalihama (vrsta, boja, cena i kolicina u dm2)
+  Material:
+    name: string:100
+    color: string:50
+    price_per_dm2: decimal:8,2
+    stock_dm2: decimal:10,2 default:0
+    is_available: boolean default:true
+    timestamps
+    softDeletes
+    relationships:
+      hasMany: Order
+    indexes:
+      - unique: name, color
+
+  # Porudzbina po meri (user_id je kupac iz postojece tabele users)
+  Order:
+    user_id: id foreign
+    product_id: id foreign
+    material_id: id foreign
+    length_cm: decimal:6,2
+    width_cm: decimal:6,2
+    note: text nullable
+    # potrosnja i cena se pamte u trenutku porucivanja
+    consumption_dm2: decimal:8,2 default:0
+    price: decimal:10,2 default:0
+    # dijagram stanja: na_cekanju > prihvacena > u_izradi > spremna > preuzeta
+    status: enum:na_cekanju,prihvacena,u_izradi,spremna,preuzeta,odbijena,otkazana default:na_cekanju
+    rejection_reason: string:255 nullable
+    accepted_at: timestamp nullable
+    started_at: timestamp nullable
+    finished_at: timestamp nullable
+    picked_up_at: timestamp nullable
+    rejected_at: timestamp nullable
+    cancelled_at: timestamp nullable
+    timestamps
+    indexes:
+      - index: user_id, status
+
+seeders: Category, Product, Material, Order
 
 controllers:
-  # ...
+  # Upravljanje ponudom i zalihama (akter: majstor)
+  Category:
+    resource: web
+
+  # index i show koristi i kupac (UC-01, koraci 1-3)
+  Product:
+    resource: web
+
+  Material:
+    resource: web
+
+  # UC-01: Porucivanje proizvoda po meri (akter: kupac) - REFERENTNI
+  # UC-03: Pracenje i otkazivanje porudzbine (akter: kupac)
+  Order:
+    create:
+      # UC-01, koraci 3-5: izbor koze, dimenzije i napomena
+      render: order.create
+    calculate:
+      # UC-01, koraci 6-8: obracun potrosnje i cene, provera zaliha
+      # 7a: neispravni podaci, 7b: nema dovoljno koze
+      validate: product_id, material_id, length_cm, width_cm, note
+      render: order.summary
+    store:
+      # UC-01, koraci 9-10: potvrda, porudzbina dobija status na_cekanju
+      validate: product_id, material_id, length_cm, width_cm, note
+      save: order
+      fire: OrderCreated with:order
+      flash: order.id
+      redirect: orders.show with:order
+    index:
+      # UC-03, koraci 1-2: kupac vidi samo svoje porudzbine
+      # UC-02, koraci 1-2: majstor vidi sve porudzbine
+      query: all:orders
+      render: order.index with:orders
+    show:
+      # UC-03, koraci 3-4: detalji i status, 4a: razlog odbijanja
+      # UC-02, koraci 3-4: majstor vidi i trenutne zalihe
+      render: order.show with:order
+    edit:
+      # izmena je moguca samo dok je porudzbina na_cekanju
+      render: order.edit with:order
+    update:
+      validate: product_id, material_id, length_cm, width_cm, note
+      update: order
+      flash: order.id
+      redirect: orders.show with:order
+    cancel:
+      # UC-03, koraci 5-8: status otkazana, samo ako je na_cekanju (8a)
+      find: order.id
+      update: order
+      fire: OrderCancelled with:order
+      redirect: orders.show with:order
+    destroy:
+      # brisanje odbijene ili otkazane porudzbine (majstor)
+      delete: order
+      redirect: orders.index
+
+  # UC-02: Obrada porudzbine (akter: majstor)
+  Workshop\Order:
+    accept:
+      # koraci 5-6: provera i umanjenje zaliha, status prihvacena
+      # 6a: nema dovoljno koze, 6b: kupac je vec otkazao
+      find: order.id
+      update: order
+      fire: OrderAccepted with:order
+      redirect: orders.show with:order
+    reject:
+      # 5a: status odbijena, 5b: razlog je obavezan
+      validate: rejection_reason
+      find: order.id
+      update: order
+      fire: OrderRejected with:order
+      redirect: orders.show with:order
+    start:
+      # korak 7: pocetak izrade, status u_izradi
+      find: order.id
+      update: order
+      redirect: orders.show with:order
+    finish:
+      # korak 8: kraj izrade, status spremna
+      find: order.id
+      update: order
+      fire: OrderReady with:order
+      redirect: orders.show with:order
+    markPickedUp:
+      # korak 9: kupac preuzima proizvod, status preuzeta
+      find: order.id
+      update: order
+      fire: OrderPickedUp with:order
+      redirect: orders.show with:order
+
+  # REST API (JSON): pregled i izmena proizvoda
+  Api\Product:
+    resource: api

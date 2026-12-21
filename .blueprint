@@ -1,2 +1,75 @@
+created:
+    - app/Http/Controllers/CategoryController.php
+    - app/Http/Controllers/ProductController.php
+    - app/Http/Controllers/MaterialController.php
+    - app/Http/Controllers/OrderController.php
+    - app/Http/Controllers/Workshop/OrderController.php
+    - app/Http/Controllers/Api/ProductController.php
+    - database/factories/CategoryFactory.php
+    - database/factories/ProductFactory.php
+    - database/factories/MaterialFactory.php
+    - database/factories/OrderFactory.php
+    - database/migrations/2026_12_21_174753_create_categories_table.php
+    - database/migrations/2026_12_21_174754_create_products_table.php
+    - database/migrations/2026_12_21_174755_create_materials_table.php
+    - database/migrations/2026_12_21_174756_create_orders_table.php
+    - app/Models/Category.php
+    - app/Models/Product.php
+    - app/Models/Material.php
+    - app/Models/Order.php
+    - database/seeders/CategorySeeder.php
+    - database/seeders/ProductSeeder.php
+    - database/seeders/MaterialSeeder.php
+    - database/seeders/OrderSeeder.php
+    - tests/Feature/Http/Controllers/CategoryControllerTest.php
+    - tests/Feature/Http/Controllers/ProductControllerTest.php
+    - tests/Feature/Http/Controllers/MaterialControllerTest.php
+    - tests/Feature/Http/Controllers/OrderControllerTest.php
+    - tests/Feature/Http/Controllers/Workshop/OrderControllerTest.php
+    - tests/Feature/Http/Controllers/Api/ProductControllerTest.php
+    - app/Events/OrderCreated.php
+    - app/Events/OrderCancelled.php
+    - app/Events/OrderAccepted.php
+    - app/Events/OrderRejected.php
+    - app/Events/OrderReady.php
+    - app/Events/OrderPickedUp.php
+    - app/Http/Requests/CategoryStoreRequest.php
+    - app/Http/Requests/CategoryUpdateRequest.php
+    - app/Http/Requests/ProductStoreRequest.php
+    - app/Http/Requests/ProductUpdateRequest.php
+    - app/Http/Requests/MaterialStoreRequest.php
+    - app/Http/Requests/MaterialUpdateRequest.php
+    - app/Http/Requests/OrderCalculateRequest.php
+    - app/Http/Requests/OrderStoreRequest.php
+    - app/Http/Requests/OrderUpdateRequest.php
+    - app/Http/Requests/Workshop/OrderRejectRequest.php
+    - app/Http/Requests/Api/ProductStoreRequest.php
+    - app/Http/Requests/Api/ProductUpdateRequest.php
+    - app/Http/Resources/Api/ProductCollection.php
+    - app/Http/Resources/Api/ProductResource.php
+    - resources/views/category/index.blade.php
+    - resources/views/category/create.blade.php
+    - resources/views/category/show.blade.php
+    - resources/views/category/edit.blade.php
+    - resources/views/product/index.blade.php
+    - resources/views/product/create.blade.php
+    - resources/views/product/show.blade.php
+    - resources/views/product/edit.blade.php
+    - resources/views/material/index.blade.php
+    - resources/views/material/create.blade.php
+    - resources/views/material/show.blade.php
+    - resources/views/material/edit.blade.php
+    - resources/views/order/create.blade.php
+    - resources/views/order/summary.blade.php
+    - resources/views/order/index.blade.php
+    - resources/views/order/show.blade.php
+    - resources/views/order/edit.blade.php
+updated:
+    - routes/api.php
+    - routes/web.php
 models:
     User: {  }
+    Category: { name: 'string:100 unique', description: 'text nullable', timestamps: timestamps, softdeletes: softDeletes, relationships: { hasMany: Product } }
+    Product: { category_id: 'id foreign', name: 'string:150', description: 'text nullable', base_price: 'decimal:10,2', consumption_factor: 'decimal:4,2 default:1', image: 'string:255 nullable', is_available: 'boolean default:true', timestamps: timestamps, softdeletes: softDeletes, relationships: { hasMany: Order } }
+    Material: { name: 'string:100', color: 'string:50', price_per_dm2: 'decimal:8,2', stock_dm2: 'decimal:10,2 default:0', is_available: 'boolean default:true', timestamps: timestamps, softdeletes: softDeletes, relationships: { hasMany: Order }, indexes: [{ unique: 'name, color' }] }
+    Order: { user_id: 'id foreign', product_id: 'id foreign', material_id: 'id foreign', length_cm: 'decimal:6,2', width_cm: 'decimal:6,2', note: 'text nullable', consumption_dm2: 'decimal:8,2 default:0', price: 'decimal:10,2 default:0', status: 'enum:na_cekanju,prihvacena,u_izradi,spremna,preuzeta,odbijena,otkazana default:na_cekanju', rejection_reason: 'string:255 nullable', accepted_at: 'timestamp nullable', started_at: 'timestamp nullable', finished_at: 'timestamp nullable', picked_up_at: 'timestamp nullable', rejected_at: 'timestamp nullable', cancelled_at: 'timestamp nullable', timestamps: timestamps, indexes: [{ index: 'user_id, status' }] }
