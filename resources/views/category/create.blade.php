@@ -1,7 +1,48 @@
-{{--
-    @extends('layouts.app')
+@extends('layouts.app')
 
-    @section('content')
-        category.create template
-    @endsection
---}}
+@section('title', 'Nova kategorija - Kožarska radnja')
+
+@section('content')
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h1 class="h3 mb-0">Nova kategorija</h1>
+            <a href="{{ route('category.index') }}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left me-1"></i>Nazad
+            </a>
+        </div>
+
+        <div class="card">
+            <div class="card-header card-header-leather">Podaci o kategoriji</div>
+            <div class="card-body">
+                <form action="{{ route('category.store') }}" method="POST">
+                    @csrf
+
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Naziv kategorije <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control @error('name') is-invalid @enderror" id="name" name="name" value="{{ old('name') }}" maxlength="100" required placeholder="npr. Novčanici">
+                        @error('name')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="description" class="form-label">Opis</label>
+                        <textarea class="form-control @error('description') is-invalid @enderror" id="description" name="description" rows="4" placeholder="Kratak opis kategorije proizvoda...">{{ old('description') }}</textarea>
+                        @error('description')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="{{ route('category.index') }}" class="btn btn-outline-secondary">Otkaži</a>
+                        <button type="submit" class="btn btn-leather">
+                            <i class="bi bi-check-lg me-1"></i>Sačuvaj kategoriju
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+@endsection
