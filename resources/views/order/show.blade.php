@@ -14,6 +14,16 @@
         'otkazana'   => ['label' => 'Otkazana', 'class' => 'bg-dark'],
     ];
     $badge = $statusMap[$order->status] ?? ['label' => $order->status, 'class' => 'bg-secondary'];
+
+    $history = [
+        'Kreirana porudžbina' => $order->created_at,
+        'Prihvaćena' => $order->accepted_at,
+        'Započeta izrada' => $order->started_at,
+        'Završena izrada (Spremna)' => $order->finished_at,
+        'Preuzeta' => $order->picked_up_at,
+        'Odbijena' => $order->rejected_at,
+        'Otkazana' => $order->cancelled_at,
+    ];
 @endphp
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
@@ -35,6 +45,10 @@
         </a>
     </div>
 </div>
+
+@error('status')
+    <div class="alert alert-danger mb-4" role="alert">{{ $message }}</div>
+@enderror
 
 @if ($order->status === 'odbijena' && $order->rejection_reason)
     <div class="alert alert-danger d-flex align-items-start gap-2 mb-4" role="alert">
@@ -89,46 +103,14 @@
             <div class="card-header card-header-leather">Istorija statusa</div>
             <div class="card-body">
                 <ul class="list-group list-group-flush small">
-                    <li class="list-group-item d-flex justify-content-between px-0">
-                        <span>Kreirana porudžbina</span>
-                        <span class="text-muted">{{ optional($order->created_at)->format('d.m.Y. H:i') ?: '—' }}</span>
-                    </li>
-                    @if ($order->accepted_at)
-                        <li class="list-group-item d-flex justify-content-between px-0">
-                            <span>Prihvaćena</span>
-                            <span class="text-muted">{{ \Carbon\Carbon::parse($order->accepted_at)->format('d.m.Y. H:i') }}</span>
-                        </li>
-                    @endif
-                    @if ($order->started_at)
-                        <li class="list-group-item d-flex justify-content-between px-0">
-                            <span>Započeta izrada</span>
-                            <span class="text-muted">{{ \Carbon\Carbon::parse($order->started_at)->format('d.m.Y. H:i') }}</span>
-                        </li>
-                    @endif
-                    @if ($order->finished_at)
-                        <li class="list-group-item d-flex justify-content-between px-0">
-                            <span>Završena izrada (Spremna)</span>
-                            <span class="text-muted">{{ \Carbon\Carbon::parse($order->finished_at)->format('d.m.Y. H:i') }}</span>
-                        </li>
-                    @endif
-                    @if ($order->picked_up_at)
-                        <li class="list-group-item d-flex justify-content-between px-0">
-                            <span>Preuzeta</span>
-                            <span class="text-muted">{{ \Carbon\Carbon::parse($order->picked_up_at)->format('d.m.Y. H:i') }}</span>
-                        </li>
-                    @endif
-                    @if ($order->rejected_at)
-                        <li class="list-group-item d-flex justify-content-between px-0 text-danger">
-                            <span>Odbijena</span>
-                            <span>{{ \Carbon\Carbon::parse($order->rejected_at)->format('d.m.Y. H:i') }}</span>
-                        </li>
-                    @endif
-                    @if ($order->cancelled_at)
-                        <li class="list-group-item d-flex justify-content-between px-0 text-muted">
-                            <span>Otkazana</span>
-                            <span>{{ \Carbon\Carbon::parse($order->cancelled_at)->format('d.m.Y. H:i') }}</span>
-                        </li>
-                    @endif
+                    @foreach ($history as $label => $date)
+                        @if ($date)
+                            <li class="list-group-item d-flex justify-content-between px-0">
+                                <span>{{ $label }}</span>
+                                <span class="text-muted">{{ \Carbon\Carbon::parse($date)->format('d.m.Y. H:i') }}</span>
+                            </li>
+                        @endif
+                    @endforeach
                 </ul>
             </div>
         </div>
@@ -139,8 +121,9 @@
             <div class="card-header card-header-leather">Akcije radionice (Majstor)</div>
             <div class="card-body d-grid gap-2">
                 @if ($order->status === 'na_cekanju')
-                    <form action="{{ url('/order/accept') }}" method="GET">
-                        <input type="hidden" name="id" value="{{ $order->id }}">
+                    <form action="{{ route('order.accept', $order->id) }}" method="POST">
+                        @csrf
+                        @method('PATCH')
                         <button type="submit" class="btn btn-success w-100">
                             <i class="bi bi-check-circle me-1"></i>Prihvati porudžbinu
                         </button>
@@ -148,11 +131,12 @@
 
                     <hr class="my-2">
 
-                    <form action="{{ url('/order/reject') }}" method="GET">
-                        <input type="hidden" name="id" value="{{ $order->id }}">
+                    <form action="{{ route('order.reject', $order->id) }}" method="POST">
+                        @csrf
+                        @method('PATCH')
                         <div class="mb-2">
                             <label for="rejection_reason" class="form-label small fw-semibold">Razlog odbijanja <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control form-control-sm @error('rejection_reason') is-invalid @enderror" id="rejection_reason" name="rejection_reason" maxlength="255" required placeholder="Unesite razlog odbijanja...">
+                            <input type="text" class="form-control form-control-sm @error('rejection_reason') is-invalid @enderror" id="rejection_reason" name="rejection_reason" value="{{ old('rejection_reason') }}" maxlength="255" required placeholder="Unesite razlog odbijanja...">
                             @error('rejection_reason')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
@@ -162,22 +146,25 @@
                         </button>
                     </form>
                 @elseif ($order->status === 'prihvacena')
-                    <form action="{{ url('/order/start') }}" method="GET">
-                        <input type="hidden" name="id" value="{{ $order->id }}">
+                    <form action="{{ route('order.start', $order->id) }}" method="POST">
+                        @csrf
+                        @method('PATCH')
                         <button type="submit" class="btn btn-primary w-100">
                             <i class="bi bi-play-circle me-1"></i>Započni izradu
                         </button>
                     </form>
                 @elseif ($order->status === 'u_izradi')
-                    <form action="{{ url('/order/finish') }}" method="GET">
-                        <input type="hidden" name="id" value="{{ $order->id }}">
+                    <form action="{{ route('order.finish', $order->id) }}" method="POST">
+                        @csrf
+                        @method('PATCH')
                         <button type="submit" class="btn btn-success w-100">
                             <i class="bi bi-check2-all me-1"></i>Završi izradu (Spremna)
                         </button>
                     </form>
                 @elseif ($order->status === 'spremna')
-                    <form action="{{ url('/order/mark-picked-up') }}" method="GET">
-                        <input type="hidden" name="id" value="{{ $order->id }}">
+                    <form action="{{ route('order.picked-up', $order->id) }}" method="POST">
+                        @csrf
+                        @method('PATCH')
                         <button type="submit" class="btn btn-leather w-100">
                             <i class="bi bi-bag-check me-1"></i>Označi kao preuzeto
                         </button>
@@ -188,20 +175,19 @@
             </div>
         </div>
 
-        @if ($order->status === 'na_cekanju' || in_array($order->status, ['odbijena', 'otkazana']))
+        @if (in_array($order->status, ['na_cekanju', 'odbijena', 'otkazana']))
             <div class="card">
                 <div class="card-header card-header-leather">Akcije kupca / upravljanje</div>
                 <div class="card-body d-grid gap-2">
                     @if ($order->status === 'na_cekanju')
-                        <form action="{{ url('/order/cancel') }}" method="GET" onsubmit="return confirm('Da li ste sigurni da želite da otkažete ovu porudžbinu?');">
-                            <input type="hidden" name="id" value="{{ $order->id }}">
+                        <form action="{{ route('order.cancel', $order->id) }}" method="POST" onsubmit="return confirm('Da li ste sigurni da želite da otkažete ovu porudžbinu?');">
+                            @csrf
+                            @method('PATCH')
                             <button type="submit" class="btn btn-outline-warning text-dark w-100">
                                 <i class="bi bi-slash-circle me-1"></i>Otkaži porudžbinu
                             </button>
                         </form>
-                    @endif
-
-                    @if (in_array($order->status, ['odbijena', 'otkazana']))
+                    @else
                         <form action="{{ route('order.destroy', $order) }}" method="POST" onsubmit="return confirm('Da li ste sigurni da želite da trajno obrišete ovu porudžbinu?');">
                             @csrf
                             @method('DELETE')

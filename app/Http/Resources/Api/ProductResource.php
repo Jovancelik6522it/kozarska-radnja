@@ -23,7 +23,8 @@ class ProductResource extends JsonResource
             'consumption_factor' => $this->consumption_factor,
             'image' => $this->image,
             'is_available' => $this->is_available,
-            'orders' => OrderCollection::make($this->whenLoaded('orders')),
+            'created_at' => $this->created_at,
+            'updated_at' => $this->updated_at,
         ];
     }
 }

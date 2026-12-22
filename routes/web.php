@@ -1,35 +1,31 @@
 <?php
 
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\MaterialController;
+use App\Http\Controllers\OrderController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\Workshop\OrderController as WorkshopOrderController;
 use Illuminate\Support\Facades\Route;
-
-/*
-|--------------------------------------------------------------------------
-| Web Routes
-|--------------------------------------------------------------------------
-|
-| Here is where you can register web routes for your application. These
-| routes are loaded by the RouteServiceProvider within a group which
-| contains the "web" middleware group. Now create something great!
-|
-*/
 
 Route::get('/', function () {
     return view('welcome');
 });
 
+// Ponuda i zalihe
+Route::resource('category', CategoryController::class);
+Route::resource('product', ProductController::class);
+Route::resource('material', MaterialController::class);
 
-Route::resource('category', App\Http\Controllers\CategoryController::class);
+// UC-01 i UC-03: kupac
+Route::get('order/calculate', [OrderController::class, 'calculate'])->name('order.calculate');
+Route::patch('order/{id}/cancel', [OrderController::class, 'cancel'])->name('order.cancel');
 
-Route::resource('product', App\Http\Controllers\ProductController::class);
+// UC-02: majstor
+Route::patch('order/{id}/accept', [WorkshopOrderController::class, 'accept'])->name('order.accept');
+Route::patch('order/{id}/reject', [WorkshopOrderController::class, 'reject'])->name('order.reject');
+Route::patch('order/{id}/start', [WorkshopOrderController::class, 'start'])->name('order.start');
+Route::patch('order/{id}/finish', [WorkshopOrderController::class, 'finish'])->name('order.finish');
+Route::patch('order/{id}/picked-up', [WorkshopOrderController::class, 'markPickedUp'])->name('order.picked-up');
 
-Route::resource('material', App\Http\Controllers\MaterialController::class);
-
-Route::get('order/calculate', [App\Http\Controllers\OrderController::class, 'calculate']);
-Route::get('order/cancel', [App\Http\Controllers\OrderController::class, 'cancel']);
-Route::resource('order', App\Http\Controllers\OrderController::class);
-
-Route::get('order/accept', [App\Http\Controllers\Workshop\OrderController::class, 'accept']);
-Route::get('order/reject', [App\Http\Controllers\Workshop\OrderController::class, 'reject']);
-Route::get('order/start', [App\Http\Controllers\Workshop\OrderController::class, 'start']);
-Route::get('order/finish', [App\Http\Controllers\Workshop\OrderController::class, 'finish']);
-Route::get('order/mark-picked-up', [App\Http\Controllers\Workshop\OrderController::class, 'markPickedUp']);
+// resource ide poslednji
+Route::resource('order', OrderController::class);
