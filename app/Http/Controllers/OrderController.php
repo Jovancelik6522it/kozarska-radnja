@@ -11,24 +11,25 @@ use App\Models\Material;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
+use App\Services\OrderPriceCalculator;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
 class OrderController extends Controller
 {
-    // UC-01: formular za porudžbinu
+    // UC01: formular za porudžbinu
     public function create(Request $request)
     {
         return view('order.create');
     }
 
-    // UC-01: pregled potrošnje i cene pre potvrde
+    // UC01: pregled potrošnje i cene pre potvrde
     public function calculate(OrderCalculateRequest $request)
     {
         return view('order.summary');
     }
 
-    // UC-01: čuvanje porudžbine
+    // UC01: čuvanje porudžbine
     public function store(OrderStoreRequest $request)
     {
         $order = new Order($request->validated());
@@ -47,7 +48,7 @@ class OrderController extends Controller
         return redirect()->route('order.show', $order);
     }
 
-    // UC-03: spisak porudžbina
+    // UC03: spisak porudžbina
     public function index(Request $request)
     {
         $orders = Order::all();
@@ -55,7 +56,7 @@ class OrderController extends Controller
         return view('order.index', compact('orders'));
     }
 
-    // UC-03: detalji porudžbine
+    // UC03: detalji porudžbine
     public function show(Request $request, Order $order)
     {
         return view('order.show', compact('order'));
@@ -83,7 +84,7 @@ class OrderController extends Controller
         return redirect()->route('order.show', $order);
     }
 
-    // UC-03: otkazivanje, samo dok je porudžbina na čekanju
+    // UC03: otkazivanje, samo dok je porudžbina na čekanju
     public function cancel(Request $request, $id)
     {
         $order = Order::findOrFail($id);
@@ -112,18 +113,19 @@ class OrderController extends Controller
     // računa potrošnju i cenu i proverava zalihe
     private function applyCalculation(Order $order, string $formUrl): void
     {
+        $calculator = new OrderPriceCalculator();
         $product = Product::findOrFail($order->product_id);
         $material = Material::findOrFail($order->material_id);
 
-        $consumption = $order->length_cm * $order->width_cm / 100 * $product->consumption_factor;
+        $consumption = $calculator->consumption($order->length_cm, $order->width_cm, $product->consumption_factor);
 
-        if ($consumption > $material->stock_dm2) {
+        if (! $calculator->hasEnoughStock($material->stock_dm2, $consumption)) {
             throw ValidationException::withMessages([
                 'material_id' => 'Nema dovoljno izabrane kože na zalihama.',
             ])->redirectTo($formUrl);
         }
 
         $order->consumption_dm2 = round($consumption, 2);
-        $order->price = round($product->base_price + $consumption * $material->price_per_dm2, 2);
+        $order->price = $calculator->price($product->base_price, $consumption, $material->price_per_dm2);
     }
 }
