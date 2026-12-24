@@ -10,7 +10,6 @@ use Illuminate\Http\Request;
 class MaterialController extends Controller
 {
     /**
-     * @param \Illuminate\Http\Request $request
      * @return \Illuminate\Http\Response
      */
     public function index(Request $request)
@@ -21,7 +20,6 @@ class MaterialController extends Controller
     }
 
     /**
-     * @param \Illuminate\Http\Request $request
      * @return \Illuminate\Http\Response
      */
     public function create(Request $request)
@@ -30,7 +28,6 @@ class MaterialController extends Controller
     }
 
     /**
-     * @param \App\Http\Requests\MaterialStoreRequest $request
      * @return \Illuminate\Http\Response
      */
     public function store(MaterialStoreRequest $request)
@@ -43,8 +40,6 @@ class MaterialController extends Controller
     }
 
     /**
-     * @param \Illuminate\Http\Request $request
-     * @param \App\Models\Material $material
      * @return \Illuminate\Http\Response
      */
     public function show(Request $request, Material $material)
@@ -53,8 +48,6 @@ class MaterialController extends Controller
     }
 
     /**
-     * @param \Illuminate\Http\Request $request
-     * @param \App\Models\Material $material
      * @return \Illuminate\Http\Response
      */
     public function edit(Request $request, Material $material)
@@ -63,8 +56,6 @@ class MaterialController extends Controller
     }
 
     /**
-     * @param \App\Http\Requests\MaterialUpdateRequest $request
-     * @param \App\Models\Material $material
      * @return \Illuminate\Http\Response
      */
     public function update(MaterialUpdateRequest $request, Material $material)
@@ -77,8 +68,6 @@ class MaterialController extends Controller
     }
 
     /**
-     * @param \Illuminate\Http\Request $request
-     * @param \App\Models\Material $material
      * @return \Illuminate\Http\Response
      */
     public function destroy(Request $request, Material $material)

@@ -10,7 +10,6 @@ use Illuminate\Http\Request;
 class CategoryController extends Controller
 {
     /**
-     * @param \Illuminate\Http\Request $request
      * @return \Illuminate\Http\Response
      */
     public function index(Request $request)
@@ -21,7 +20,6 @@ class CategoryController extends Controller
     }
 
     /**
-     * @param \Illuminate\Http\Request $request
      * @return \Illuminate\Http\Response
      */
     public function create(Request $request)
@@ -30,7 +28,6 @@ class CategoryController extends Controller
     }
 
     /**
-     * @param \App\Http\Requests\CategoryStoreRequest $request
      * @return \Illuminate\Http\Response
      */
     public function store(CategoryStoreRequest $request)
@@ -43,8 +40,6 @@ class CategoryController extends Controller
     }
 
     /**
-     * @param \Illuminate\Http\Request $request
-     * @param \App\Models\Category $category
      * @return \Illuminate\Http\Response
      */
     public function show(Request $request, Category $category)
@@ -53,8 +48,6 @@ class CategoryController extends Controller
     }
 
     /**
-     * @param \Illuminate\Http\Request $request
-     * @param \App\Models\Category $category
      * @return \Illuminate\Http\Response
      */
     public function edit(Request $request, Category $category)
@@ -63,8 +56,6 @@ class CategoryController extends Controller
     }
 
     /**
-     * @param \App\Http\Requests\CategoryUpdateRequest $request
-     * @param \App\Models\Category $category
      * @return \Illuminate\Http\Response
      */
     public function update(CategoryUpdateRequest $request, Category $category)
@@ -77,8 +68,6 @@ class CategoryController extends Controller
     }
 
     /**
-     * @param \Illuminate\Http\Request $request
-     * @param \App\Models\Category $category
      * @return \Illuminate\Http\Response
      */
     public function destroy(Request $request, Category $category)

@@ -13,7 +13,6 @@ use Illuminate\Http\Request;
 class ProductController extends Controller
 {
     /**
-     * @param \Illuminate\Http\Request $request
      * @return \App\Http\Resources\Api\ProductCollection
      */
     public function index(Request $request)
@@ -24,7 +23,6 @@ class ProductController extends Controller
     }
 
     /**
-     * @param \App\Http\Requests\Api\ProductStoreRequest $request
      * @return \App\Http\Resources\Api\ProductResource
      */
     public function store(ProductStoreRequest $request)
@@ -35,8 +33,6 @@ class ProductController extends Controller
     }
 
     /**
-     * @param \Illuminate\Http\Request $request
-     * @param \App\Models\Product $product
      * @return \App\Http\Resources\Api\ProductResource
      */
     public function show(Request $request, Product $product)
@@ -45,8 +41,6 @@ class ProductController extends Controller
     }
 
     /**
-     * @param \App\Http\Requests\Api\ProductUpdateRequest $request
-     * @param \App\Models\Product $product
      * @return \App\Http\Resources\Api\ProductResource
      */
     public function update(ProductUpdateRequest $request, Product $product)
@@ -57,8 +51,6 @@ class ProductController extends Controller
     }
 
     /**
-     * @param \Illuminate\Http\Request $request
-     * @param \App\Models\Product $product
      * @return \Illuminate\Http\Response
      */
     public function destroy(Request $request, Product $product)

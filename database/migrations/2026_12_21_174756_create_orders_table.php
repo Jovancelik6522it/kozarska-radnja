@@ -25,7 +25,7 @@ return new class extends Migration
             $table->text('note')->nullable();
             $table->decimal('consumption_dm2', 8, 2)->default(0);
             $table->decimal('price', 10, 2)->default(0);
-            $table->enum('status', ["na_cekanju","prihvacena","u_izradi","spremna","preuzeta","odbijena","otkazana"])->default('na_cekanju');
+            $table->enum('status', ['na_cekanju', 'prihvacena', 'u_izradi', 'spremna', 'preuzeta', 'odbijena', 'otkazana'])->default('na_cekanju');
             $table->string('rejection_reason', 255)->nullable();
             $table->timestamp('accepted_at')->nullable();
             $table->timestamp('started_at')->nullable();

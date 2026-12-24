@@ -2,12 +2,11 @@
 
 namespace Database\Factories;
 
-use Illuminate\Database\Eloquent\Factories\Factory;
-use Illuminate\Support\Str;
 use App\Models\Material;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Factories\Factory;
 
 class OrderFactory extends Factory
 {
@@ -34,7 +33,7 @@ class OrderFactory extends Factory
             'note' => $this->faker->text,
             'consumption_dm2' => $this->faker->randomFloat(2, 0, 999999.99),
             'price' => $this->faker->randomFloat(2, 0, 99999999.99),
-            'status' => $this->faker->randomElement(["na_cekanju","prihvacena","u_izradi","spremna","preuzeta","odbijena","otkazana"]),
+            'status' => $this->faker->randomElement(['na_cekanju', 'prihvacena', 'u_izradi', 'spremna', 'preuzeta', 'odbijena', 'otkazana']),
             'rejection_reason' => $this->faker->regexify('[A-Za-z0-9]{255}'),
             'accepted_at' => $this->faker->dateTime(),
             'started_at' => $this->faker->dateTime(),
