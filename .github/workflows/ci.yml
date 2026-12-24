@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: password
+          MYSQL_DATABASE: kozarska_testing
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    env:
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: kozarska_testing
+      DB_USERNAME: root
+      DB_PASSWORD: password
+
+    steps:
+      - name: Preuzimanje koda
+        uses: actions/checkout@v4
+
+      - name: Podesavanje PHP-a
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.0'
+          extensions: mbstring, pdo_mysql
+
+      - name: Instaliranje PHP zavisnosti
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Priprema .env fajla
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Priprema frontend resursa
+        run: |
+          npm install
+          npm run build
+
+      - name: Provera stila koda (Pint)
+        run: vendor/bin/pint --test
+
+      - name: Pokretanje testova
+        run: php artisan test
