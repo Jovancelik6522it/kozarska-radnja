@@ -33,7 +33,7 @@ jobs:
 
     steps:
       - name: Preuzimanje koda
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Podesavanje PHP-a
         uses: shivammathur/setup-php@v2
